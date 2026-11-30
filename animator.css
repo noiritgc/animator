@@ -1,0 +1,509 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Parse/eval error overlay on the animation pane. */
+.output {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 40%;
+  overflow: auto;
+  background: rgba(40, 16, 24, 0.92);
+  border: 1px solid #8a3a4a;
+  border-radius: 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #ffc9d1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Bottom control bar: sliders + playback overlaid on the animation pane. */
+.controls {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(15, 15, 30, 0.9);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  color: #d4c5a0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.controls input[type="range"] {
+  width: 96px;
+  vertical-align: middle;
+}
+.controls select {
+  max-width: 140px;
+  padding: 3px 6px;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.playback {
+  display: flex;
+  gap: 4px;
+  margin-left: 2px;
+  padding-left: 10px;
+  border-left: 1px solid #3a3a5e;
+}
+.playback .icon-btn {
+  padding: 4px 7px;
+  min-width: 28px;
+}
+
+.controls.golf-hidden {
+  left: 0;
+  bottom: 0;
+  transform: none;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+  border: 0;
+}
+
+/* A single strip across the top of the canvas, over the sky, so the
+   hole, golfer, and flag stay in view. */
+.golf-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 8px;
+  pointer-events: none;
+}
+.golf-dock {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 4px 8px;
+  background: rgba(7, 16, 32, 0.72);
+  border-radius: 8px;
+  color: #f6f1e6;
+}
+.app.code-hidden .golf-dock { margin-left: 36px; }
+.golf-banner {
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(47, 143, 78, 0.55);
+  color: #e9fff0;
+  font-size: 12px;
+  font-weight: 650;
+}
+.golf-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.golf-stat {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+}
+.golf-stat-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b7c6d6;
+  line-height: 1;
+}
+.golf-stat-value {
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1;
+}
+.golf-keys {
+  color: #d5e2ee;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.golf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.golf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 3px 8px;
+  background: #243044;
+  color: #f6f1e6;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.golf-btn:hover { background: #31445f; }
+.golf-btn-primary {
+  background: #2f8f4e;
+  border-color: #49b56a;
+  color: #f4fff6;
+}
+.golf-btn-primary:hover { background: #38a55b; }
+
+.golf-launch {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+}
+
+.golf-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 14, 28, 0.78);
+}
+.golf-menu-card {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px 24px 22px;
+  background: #101c30;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  color: #f6f1e6;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+}
+.golf-kicker {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8fb4d4;
+}
+.golf-menu-card h2 {
+  margin: 0 0 4px;
+  font-size: 32px;
+  font-weight: 680;
+  line-height: 1.1;
+}
+.golf-blurb {
+  margin: 0 0 10px;
+  line-height: 1.45;
+  color: #d5deea;
+}
+.golf-menu-card .golf-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+.golf-menu-card .golf-btn {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+}
+.golf-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.golf-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: #18283c;
+  color: #f6f1e6;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 16px;
+}
+.golf-pick:hover { background: #21344c; }
+.golf-pick.done { border-color: rgba(73, 181, 106, 0.7); }
+.golf-pick-num,
+.golf-pick-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d5e4f2;
+  font-size: 13px;
+  font-weight: 700;
+}
+.golf-pick.done .golf-pick-mark {
+  background: #2f8f4e;
+  color: #f4fff6;
+}
+.golf-pick-name {
+  flex: 1;
+  font-weight: 650;
+}
+.golf-pips {
+  display: inline-flex;
+  gap: 5px;
+  flex: none;
+}
+.golf-pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+.golf-pip.filled { background: #49b56a; }
+.golf-pick-done {
+  color: #7ddea0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.golf-par {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c5d4e4;
+  font-size: 12px;
+}
+.golf-pill {
+  flex: none;
+  min-width: 42px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9eb0c4;
+  font-size: 12px;
+  text-align: center;
+}
+.golf-pill.on {
+  background: rgba(47, 143, 78, 0.35);
+  color: #d9ffe6;
+}
+.golf-menu-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.golf-menu-foot .golf-btn {
+  width: auto;
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: transparent;
+}
+.shape-slot.golfing {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
